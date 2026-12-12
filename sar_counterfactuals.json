@@ -1,0 +1,45 @@
+[
+  {
+    "target": "CHEMBL204_Ki",
+    "y_ref_true": 9.097,
+    "y_qry_true": 6.706,
+    "delta_true": -2.391,
+    "counterfactuals": [
+      {
+        "label": "Pyridine (Ref)",
+        "smiles": "Cc1nc(N)ccc1CNC(=O)Cn1c(C)cnc(NCCc2ccccc2)c1=O",
+        "pred_cuspmkl": 9.053
+      },
+      {
+        "label": "Pyrimidine (C->N)",
+        "smiles": "Cc1nc(N)ncc1CNC(=O)Cn1c(C)cnc(NCCc2ccccc2)c1=O",
+        "pred_cuspmkl": 6.657
+      }
+    ],
+    "max_atom_mask_delta": 1.235
+  },
+  {
+    "target": "CHEMBL234_Ki",
+    "y_ref_true": 9.081,
+    "y_qry_true": 7.301,
+    "delta_true": -1.78,
+    "counterfactuals": [
+      {
+        "label": "C4 Butyl (Ref)",
+        "smiles": "C#Cc1cccc(C(=O)NCCCCN2CCN(c3cccc(Cl)c3Cl)CC2)c1",
+        "pred_cuspmkl": 8.949
+      },
+      {
+        "label": "C3 Propyl (CF)",
+        "smiles": "C#Cc1cccc(C(=O)NCCCN2CCN(c3cccc(Cl)c3Cl)CC2)c1",
+        "pred_cuspmkl": 7.494
+      },
+      {
+        "label": "C2 Ethyl (Query)",
+        "smiles": "C#Cc1cccc(C(=O)NCCN2CCN(c3cccc(Cl)c3Cl)CC2)c1",
+        "pred_cuspmkl": 7.27
+      }
+    ],
+    "max_atom_mask_delta": 0.526
+  }
+]
