@@ -39,6 +39,8 @@ VIEW_NAMES_10 = [
 
 MODEL_ORDER = [
     "ChemBERTa_Ridge",
+    "ACA_MPNN",
+    "MPNN",
     "ChemBERTa_MLP",
     "ACA_MLP",
     "MLP_ECFP",
@@ -56,8 +58,10 @@ MODEL_ORDER = [
 
 MODEL_LABELS = {
     "ChemBERTa_Ridge": "ChemBERTa-2 (Ridge)",
+    "ACA_MPNN": "ACA-MPNN (3L Graph)",
+    "MPNN": "MPNN (3L Graph)",
     "ChemBERTa_MLP": "ChemBERTa-2 (MLP)",
-    "ACA_MLP": "ACA-MLP (2026 Metric Loss)",
+    "ACA_MLP": "ACA-MLP (Metric Loss)",
     "MLP_ECFP": "MLP-ECFP",
     "LightGBM": "LightGBM",
     "RF": "Random Forest",
@@ -67,12 +71,14 @@ MODEL_LABELS = {
     "SVR_RBF": "SVR-RBF (ECFP4)",
     "SVR_All10V": "SVR-RBF (All 10 Views)",
     "KRR_Uniform_10V": "KRR-Uniform (All 10 Views)",
-    "CuspMKL": "CuspMKL (10V, p in [0.4,1])",
+    "CuspMKL": "CuspMKL (10V, p in (0.4,1))",
     "SmoothMKL_10V": "CliffMKL-10V (Ours, p=1)",
 }
 
 MODEL_COLORS = {
     "ChemBERTa_Ridge": "#8E44AD",
+    "ACA_MPNN": "#B03A2E",
+    "MPNN": "#CB4335",
     "ChemBERTa_MLP": "#9B59B6",
     "ACA_MLP": "#E74C3C",
     "MLP_ECFP": "#5B9BD5",
@@ -150,7 +156,7 @@ def make_fig2_benchmark(df_b: pd.DataFrame, df_pair: pd.DataFrame, fig_dir: Path
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels([MODEL_LABELS[m] for m in models])
     ax1.set_xlabel("Mean RMSE Across All 30 MoleculeACE Targets (Lower is Better)")
-    ax1.set_title("(a) Grand 30-Target Benchmark (14 Models, 48,714 Records)")
+    ax1.set_title("(a) Grand 30-Target Benchmark (16 Models, 48,714 Records)")
     ax1.set_xlim(0.55, max(agg["rmse_cliff"].max(), agg["rmse_all"].max()) + 0.06)
     ax1.grid(axis="x", linestyle="--", alpha=0.35)
     ax1.legend(loc="lower right", frameon=True)
@@ -160,20 +166,37 @@ def make_fig2_benchmark(df_b: pd.DataFrame, df_pair: pd.DataFrame, fig_dir: Path
     ax1.text(a_top + 0.007, len(models) - 1 + h / 2, f"{a_top:.4f}", va="center", fontsize=8.0, fontweight="bold", color="#C0392B")
     ax1.text(c_top + 0.007, len(models) - 1 - h / 2, f"{c_top:.4f}", va="center", fontsize=8.0, fontweight="bold", color="#922B21")
 
-    # Panel B: Direct Pairwise Activity-Cliff Jump (Delta-pKi) RMSE across all 30 targets!
-    p_order = ["ACA_MLP", "SVR_RBF", "SVR_All10V", "KRR_Uniform_10V", "SmoothMKL_10V", "CuspMKL"]
-    p_agg = df_pair.groupby("model")["delta_pki_rmse"].mean()
-    p_se = df_pair.groupby("model")["delta_pki_rmse"].sem()
+    # Panel B: STRICT Direct Pairwise Activity-Cliff Jump (Delta-pActivity) RMSE across n=29 qualifying targets!
+    p_order = ["ACA_MLP", "SVR_RBF", "SVR_All10V", "KRR_Uniform_10V", "CliffMKL_10V", "CuspMKL"]
+    p_labels = {
+        "ACA_MLP": "ACA-MLP (Metric Loss)",
+        "SVR_RBF": "SVR-RBF (ECFP4)",
+        "SVR_All10V": "SVR-RBF (All 10 Views)",
+        "KRR_Uniform_10V": "KRR-Uniform (All 10 Views)",
+        "CliffMKL_10V": "CliffMKL-10V (Ours, p=1)",
+        "CuspMKL": "CuspMKL (10V, p in (0.4,1))",
+    }
+    p_colors = {
+        "ACA_MLP": "#E74C3C",
+        "SVR_RBF": "#009E73",
+        "SVR_All10V": "#1ABC9C",
+        "KRR_Uniform_10V": "#2980B9",
+        "CliffMKL_10V": "#C0392B",
+        "CuspMKL": "#D35400",
+    }
+    df_p_clean = df_pair.dropna(subset=["strict_delta_rmse"])
+    p_agg = df_p_clean.groupby("model")["strict_delta_rmse"].mean()
+    p_se = df_p_clean.groupby("model")["strict_delta_rmse"].sem()
     yp2 = np.arange(len(p_order))
     bars = ax2.barh(
         yp2, [p_agg[m] for m in p_order], xerr=[p_se[m] for m in p_order],
-        color=[MODEL_COLORS[m] for m in p_order], alpha=0.90, capsize=3.5, height=0.55,
+        color=[p_colors[m] for m in p_order], alpha=0.90, capsize=3.5, height=0.55,
     )
     ax2.set_yticks(yp2)
-    ax2.set_yticklabels([MODEL_LABELS[m] for m in p_order])
-    ax2.set_xlabel("Pairwise Activity-Cliff Jump $\\Delta pK_i$ RMSE ± SE (30 Targets)")
-    ax2.set_title("(b) Direct Pairwise $\\Delta pK_i$ Cliff-Jump Prediction\n(Test Analog Pairs: ECFP4 Tanimoto $\\geq 0.75$, $|\\Delta pK_i| \\geq 1.0$)")
-    ax2.set_xlim(1.05, p_agg.max() + 0.07)
+    ax2.set_yticklabels([p_labels[m] for m in p_order])
+    ax2.set_xlabel("Strict Pairwise Cliff-Jump $\\Delta\\mathrm{pActivity}$ RMSE ± SE (n = 29 Targets)")
+    ax2.set_title("(b) Strict Pairwise $\\Delta\\mathrm{pActivity}$ Cliff Jumps (Zero Fallback)\n(526 Test Analog Pairs: $T_{\\mathrm{ECFP4}} \\geq 0.75$, $|\\Delta y| \\geq 1.0$)")
+    ax2.set_xlim(1.05, p_agg.max() + 0.08)
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
     for b, m in zip(bars, p_order):
         ax2.text(p_agg[m] + p_se[m] + 0.008, b.get_y() + b.get_height() / 2, f"{p_agg[m]:.4f}", va="center", fontsize=8.3, fontweight="bold")
@@ -341,7 +364,7 @@ def main() -> None:
     fig_dir.mkdir(parents=True, exist_ok=True)
 
     df_b = pd.read_csv(out_dir / "benchmark_30targets.csv")
-    df_pair = pd.read_csv(out_dir / "pairwise_delta_30targets.csv")
+    df_pair = pd.read_csv(out_dir / "strict_pairwise_30targets.csv")
     df_ab = pd.read_csv(out_dir / "ablation_30targets.csv")
     df_w = pd.read_csv(out_dir / "learned_params_30targets.csv")
     df_sc = pd.read_csv(out_dir / "scaffold_30targets_3seeds.csv")
