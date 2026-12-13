@@ -1,0 +1,42 @@
+[
+  {
+    "target": "CHEMBL204_Ki",
+    "train_endpoints_removed": 1,
+    "y_ref_true": 9.097,
+    "y_qry_true": 6.706,
+    "delta_true": -2.391,
+    "delta_lpo_pred": -2.386,
+    "predictions": [
+      {
+        "label": "Pyridine (Ref, Blind)",
+        "pred_lpo": 8.866
+      },
+      {
+        "label": "Pyrimidine (Query, Blind)",
+        "pred_lpo": 6.48
+      }
+    ]
+  },
+  {
+    "target": "CHEMBL234_Ki",
+    "train_endpoints_removed": 1,
+    "y_ref_true": 9.081,
+    "y_qry_true": 7.301,
+    "delta_true": -1.78,
+    "delta_lpo_pred": -1.423,
+    "predictions": [
+      {
+        "label": "C4 Butyl (Ref, Blind)",
+        "pred_lpo": 8.516
+      },
+      {
+        "label": "C3 Propyl (Unlabeled CF)",
+        "pred_lpo": 7.159
+      },
+      {
+        "label": "C2 Ethyl (Query, Blind)",
+        "pred_lpo": 7.093
+      }
+    ]
+  }
+]
